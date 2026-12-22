@@ -15,17 +15,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # macos-15-intel for x86_64 (min macOS 15.0), macos-14 for ARM (min macOS 14.0)
+          # macos-15-intel for x86_64, macos-15 for ARM (both min macOS 15.0)
           - os: macos-15-intel
             python: '3.12'
             build: 'cp*-macosx_x86_64'
             target: '15.0'
             prefix: /usr/local
 
-          - os: macos-14
+          - os: macos-15
             python: '3.12'
             build: 'cp*-macosx_arm64'
-            target: '14.0'
+            target: '15.0'
             prefix: /opt/homebrew
 
           - os: ubuntu-latest
