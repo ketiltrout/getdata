@@ -1,3 +1,54 @@
+2026-12-22   Graeme Smecher <gsmecher@threespeedlogic.com>
+	* GetData-0.12.1 release.
+
+	* .github/workflows/package.yml: Build wheels for Linux aarch64
+	and Python 3.15.  Update cibuildwheel to 4.4.0.  Build macOS
+	arm64 wheels on macos-15.
+
+	* src/field_list.c configure.ac cmake/CMakeLists.txt: Port from
+	PCRE1 to PCRE2.  (Fixes #33.)
+
+	* src/field_list.c (gd_match_entries): Fix clean-up on
+	allocation failure.
+
+	* cmake/CMakeLists.txt: Include CheckIncludeFile
+	unconditionally.  Patch from Steven Benton.
+
+	* cmake/CMakeLists.txt: Find zziplib via its CMake config package
+	if pkg-config can't find it.
+
+	* src/ascii.c (_GD_AsciiWrite): Preserve samples following an
+	overwrite.
+
+	* src/ascii.c (_GD_AsciiSeek): Reposition the stream when
+	switching between input and output.
+
+	* src/ascii.c (_GD_AsciiSize): Open the file with O_BINARY.
+
+	* src/lzma.c (_GD_LzmaClose): Clear file->mode.
+
+	* src/encoding.c (_GD_FiniRawIO): Don't try to move a temporary
+	file which doesn't exist.
+
+	* src/add.c (_GD_Add): Set the sample size of RAW fields.
+
+	* src/name.c (_GD_Rename): Update fragment reference fields.
+
+	* src/common.c (_GD_LincomData): Fix complex-valued LINCOMs with
+	real scalar parameters.
+
+	* src/msvc/dirent.h: Use intptr_t for the _findnext handle.
+
+	* bindings/python/test/fuzzer.py test/get_lincom_complex.c
+	test/ascii_put_back.c test/enc_put_nframes.c: Added.
+
+	* test/run_test.sh: Added.
+
+	* configure.ac test/Makefile.am: Run tests in parallel, each in
+	its own directory.
+
+	* test/enc_*.c: Consolidate duplicated per-encoding tests.
+
 2026-02-06   Graeme Smecher <gsmecher@threespeedlogic.com>
 	* GetData-0.12.0 release.
 
