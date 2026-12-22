@@ -33,6 +33,12 @@ jobs:
             build: 'cp*-manylinux_x86_64'
             prefix: /usr
 
+          # Native ARM runner: avoids slow QEMU emulation
+          - os: ubuntu-24.04-arm
+            python: '3.12'
+            build: 'cp*-manylinux_aarch64'
+            prefix: /usr
+
           - os: windows-latest
             python: '3.12'
             build: 'cp*-win_amd64'
@@ -59,13 +65,12 @@ jobs:
           echo "MACOSX_DEPLOYMENT_TARGET=${{ matrix.target }}" >> $GITHUB_ENV
 
       - name: Install cibuildwheel
-        run: python -m pip install cibuildwheel==3.3.0
+        run: python -m pip install cibuildwheel==4.4.0
 
       - name: Build wheels
         run: python -m cibuildwheel --output-dir wheelhouse bindings/python
         env:
           CIBW_BUILD: ${{ matrix.build }}
-          CIBW_SKIP: cp38*
           CIBW_BEFORE_ALL_LINUX: >
             yum install -y cmake bzip2-devel flac-devel xz-devel pcre-devel zziplib-devel
           CIBW_BEFORE_ALL_MACOS: >
@@ -82,19 +87,9 @@ jobs:
             CMAKE_ARGS="-DCMAKE_TOOLCHAIN_FILE=$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static-md"
             SKBUILD_BUILD_DIR="build/{wheel_tag}"
             MSBUILDDISABLENODEREUSE=1
-          CIBW_BEFORE_BUILD: >
-            python -m pip install "scikit-build-core>=0.5" "numpy>=2.0"
-          CIBW_BEFORE_BUILD_WINDOWS: >
-            pip install delvewheel "scikit-build-core>=0.5" "numpy>=2.0"
-          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: >
-            delvewheel repair --add-path %VCPKG_INSTALLATION_ROOT%\installed\x64-windows-static-md\bin -vv -w {dest_dir} {wheel}
           CIBW_BUILD_VERBOSITY: 1
-          CIBW_TEST_COMMAND_LINUX: >
+          CIBW_TEST_COMMAND: >
             python {project}/bindings/python/test/test_wheel.py
-          CIBW_TEST_COMMAND_MACOS: >
-            python {project}/bindings/python/test/test_wheel.py
-          CIBW_TEST_COMMAND_WINDOWS: >
-            python {project}\bindings\python\test\test_wheel.py
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
