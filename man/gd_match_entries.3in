@@ -13,7 +13,7 @@
 .\" Texts.  A copy of the license is included in the `COPYING.DOC' file
 .\" as part of this distribution.
 .\"
-.TH gd_match_entries 3 "25 December 2016" "Version 0.10.0" "GETDATA"
+.TH gd_match_entries 3 "22 December 2026" "Version 0.12.1" "GETDATA"
 
 .SH NAME
 gd_match_entries \(em search the entry list of a Dirfile
@@ -194,7 +194,7 @@ the symbol
 will be defined in getdata.h.
 .IP \(bu
 Perl-compatible Regular Expressions (PCRE), which provides a modern,
-full-featured regular expression grammar. See pcre(3) for details. If GetData
+full-featured regular expression grammar. See pcre2(3) for details. If GetData
 lacks support for PCREs, the symbol
 .B GD_NO_PCRE
 will be defined in getdata.h.
@@ -208,8 +208,8 @@ the choice of regular expression grammar to use is controlled by bitwise-or'ing
 .I flags
 with zero or more of the following symbols:
 .DD GD_REGEX_PCRE
-Use the Perl-compatible Regular Expression (PCRE) library for regular expression
-matching. Without this flag, the POSIX regex library is used.
+Use the Perl-compatible Regular Expression (PCRE2) library for regular
+expression matching. Without this flag, the POSIX regex library is used.
 .DD GD_REGEX_CASELESS GD_REGEX_ICASE
 Perform case-insensitive matching. These two symbols are synonyms. This is
 equivalent to the
@@ -217,9 +217,9 @@ equivalent to the
 flag in
 .F3 regex
 and the
-.B PCRE_CASELESS
+.B PCRE2_CASELESS
 flag in
-.F3 pcreapi .
+.F3 pcre2api .
 .PP
 The following flags are only supported when using the PCRE library (i.e., when
 .B GD_REGEX_PCRE
@@ -228,27 +228,29 @@ is also specified):
 Enable Javascript compatibility mode in the PCRE library. This results in a
 regular expression grammar that mimics more closely Javascript's regular
 expressions than Perl's. See the
-.B PCRE_JAVASCRIPT_COMPAT
-flag in
-.F3 pcreapi
+.BR PCRE2_ALT_BSUX ", " PCRE2_ALLOW_EMPTY_CLASS ,
+and
+.B PCRE2_MATCH_UNSET_BACKREF
+flags in
+.F3 pcre2api
 for details.
 .DD GD_REGEX_UNICODE
 Interpret the supplied regex, as well as the Dirfile's entry names, as UTF-8
 sequences. Without this flag, they are all assumed to be ASCII sequences. When
-this flag is specified, the flags
-.BR PCRE_UTF8
+this flag is specified,
+.B PCRE2_UTF
 and
-.B BPCRE_BSR_UNICODE
-are passed to the PCRE library. Without it, the flags
-.B PCRE_BSR_ANYCRLF
+.B PCRE2_BSR_UNICODE
+are passed to the PCRE library. Without it,
+.B PCRE2_BSR_ANYCRLF
 is used instead. See
-.F3 pcreapi
+.F3 pcre2api
 for details.
 .PP
 In addition to the above, the flags
-.B PCRE_DOLLAR_ENDONLY
+.B PCRE2_DOLLAR_ENDONLY
 and
-.B PCRE_DOTALL
+.B PCRE2_DOTALL
 are always passed to the PCRE library. Note, however, that the PCRE grammar also
 permits overriding most of these flags by specifying different options in the
 regex pattern itself.

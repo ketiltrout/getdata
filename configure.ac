@@ -684,19 +684,19 @@ echo "*** Looking for additional libraries"
 echo
 
 AC_ARG_WITH([pcre], AS_HELP_STRING([--with-pcre=PREFIX],
-            [Use the Perl-Comaptible Regular Expression Library installed ]
-            [in PREFIX]), [pcreprefix="${withval}"], [pcreprefix=yes])
+            [Use the Perl-Compatible Regular Expression Library (PCRE2)]
+            [installed in PREFIX]), [pcreprefix="${withval}"], [pcreprefix=yes])
 m4_divert_once([HELP_WITH], AS_HELP_STRING([--without-pcre],
             [disable PCRE support]))
 
 AC_SEARCH_LIBS([ceil],[m])
 AC_SEARCH_LIBS([regcomp],[regex])
 if test "x${pcreprefix}" = "xyes"; then
-  AC_SEARCH_LIBS([pcre_compile],[pcre])
+  AC_SEARCH_LIBS([pcre2_compile_8],[pcre2-8])
 elif test "x${pcreprefix}" != "xno"; then
   saved_ldflags=$LDFLAGS
   LDFLAGS="${LDFLAGS} -L${pcreprefix}/lib"
-  AC_CHECK_LIB([pcre], [pcre_compile], [LIBS="-lpcre ${LIBS}"],
+  AC_CHECK_LIB([pcre2-8], [pcre2_compile_8], [LIBS="-lpcre2-8 ${LIBS}"],
                [LDFLAGS=${saved_ldflags}])
 fi
 
@@ -717,10 +717,10 @@ if test "x${pcreprefix}" != "xno"; then
     saved_cppflags=${CPPFLAGS}
     CPPFLAGS="${CPPFLAGS} -I${pcreprefix}/include"
   fi
-  AC_CHECK_HEADERS([pcre.h],,
+  AC_CHECK_HEADERS([pcre2.h],,
      [if test "x${pcreprefix}" != "xyes"; then
         CPPFLAGS=${saved_cppflags}
-      fi])
+      fi], [#define PCRE2_CODE_UNIT_WIDTH 8])
 fi
 AC_HEADER_DIRENT
 
@@ -840,7 +840,7 @@ AC_CHECK_FUNCS([basename _chsize _chsize_s _commit dup2 fchmod _fdopen \
                 _fstat64 fstatat fstatat64 fsync ftello ftello64 ftruncate \
                 ftruncate64 getcwd _getcwd getdelim gmtime_r kill isnan _isnan \
                 lseek64 _lseeki64 lstat lstat64 _mkdir nan _open openat \
-                pcre_compile pipe _read readdir_r readlink regcomp \
+                pcre2_compile_8 pipe _read readdir_r readlink regcomp \
                 renameat _rmdir setrlimit snprintf _snprintf stat64 _stat64 \
                 _strtoi64 strtoll strtoq _strtoui64 strtoull strtouq symlink \
                 _unlink unlinkat _write])
@@ -1151,7 +1151,7 @@ else
 fi
 AC_SUBST([DEFINE_GD_NO_REGEX])
 
-if test "x$ac_cv_func_pcre_compile$ac_cv_header_pcre_h" = "xyesyes"; then
+if test "x$ac_cv_func_pcre2_compile_8$ac_cv_header_pcre2_h" = "xyesyes"; then
   regices="${regices} pcre"
   DEFINE_GD_NO_PCRE="/* #undef GD_NO_PCRE */"
 else
