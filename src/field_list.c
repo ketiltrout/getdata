@@ -992,8 +992,14 @@ unsigned int gd_match_entries(DIRFILE *D, const char *regex, int fragment,
           * (len *= 2));
       if (ptr == NULL) {
 #ifndef GD_NO_REGEX
-        if (regex)
+        if (regex && !use_pcre)
           regfree(&preg);
+#endif
+#ifndef GD_NO_PCRE
+        if (regex && use_pcre) {
+          pcre2_match_data_free(pcre_match);
+          pcre2_code_free(pcre_code);
+        }
 #endif
         free(D->regex_list);
         D->regex_list = NULL;
