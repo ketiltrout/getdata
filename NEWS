@@ -1,3 +1,47 @@
+New in version 0.12.1:
+
+  Library Changes:
+
+  * BUG FIX: Reading a LINCOM with purely real scalar parameters as complex
+    data no longer returns incorrect values.
+
+  * BUG FIX: Overwriting existing samples in a text-encoded RAW field no
+    longer corrupts or discards the samples which follow them.
+
+  * BUG FIX: Reading a newly added RAW field no longer returns no data, and
+    re-encoding one no longer crashes.
+
+  * BUG FIX: Calling gd_nframes() repeatedly after writing to an LZMA-
+    encoded reference field no longer fails with an I/O error.
+
+  * BUG FIX: Renaming a reference field now also updates the /REFERENCE
+    directive.
+
+  * WIN32 BUG FIX: Directory search handles are no longer truncated to 32
+    bits in 64-bit Visual C++ builds.
+
+  Bindings Changes:
+
+  * PYTHON: Added wheels for Linux aarch64 and Python 3.15.
+
+  * PYTHON: Wheels for macOS arm64 now require macOS 15 or later.
+
+  Miscellaneous:
+
+  * Perl-compatible regular expression support now requires PCRE2.  The
+    obsolete PCRE1 library is no longer supported.
+
+  * CMAKE BUG FIX: zziplib from vcpkg is now properly detected on Windows.
+
+  * CMAKE BUG FIX: Configuration no longer fails when bzip2 is not found.
+
+  * The test suite can now be run in parallel (make -jN check).
+
+  * Added a fuzzer to the Python test suite.  It requires hypothesis and
+    pytest.
+
+|=========================================================================|
+
 New in version 0.12.0:
 
   Build System Changes:
