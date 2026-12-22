@@ -96,7 +96,7 @@ if(NOT ZZIP_FOUND OR NOT ZIP OR NOT UNZIP)
     zzip_data zzip_get zzip_get_get zzip_nframes zzip_seek zzip_seek_far)
 endif()
 
-if(NOT PCRE_FOUND)
+if(NOT PCRE2_FOUND)
   list(APPEND tests_ignored
     match_fragment match_pcre match_pcre_bad match_pcre_caseless match_pcre_ext
     match_pcre_js match_pcre_utf8)
@@ -134,10 +134,10 @@ foreach(_test ${gd_sources})
   if(UNIX)
     target_link_libraries(${testname} m)
   endif()
-  if(PCRE_FOUND AND PCRE_LIBRARIES)
-    target_include_directories(${testname} PRIVATE ${PCRE_INCLUDE_DIRS})
-    target_link_directories(${testname} PRIVATE ${PCRE_LIBRARY_DIRS})
-    target_link_libraries(${testname} ${PCRE_LIBRARIES})
+  if(PCRE2_FOUND AND PCRE2_LIBRARIES)
+    target_include_directories(${testname} PRIVATE ${PCRE2_INCLUDE_DIRS})
+    target_link_directories(${testname} PRIVATE ${PCRE2_LIBRARY_DIRS})
+    target_link_libraries(${testname} ${PCRE2_LIBRARIES})
   endif()
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${testname})
   add_test(NAME ${testname} COMMAND ${testname}

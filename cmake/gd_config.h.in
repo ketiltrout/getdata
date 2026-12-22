@@ -53,7 +53,7 @@
 #cmakedefine HAVE_NUMPY_ARRAYOBJECT_H 1
 
 /* Regex support */
-#cmakedefine HAVE_PCRE_H 1
+#cmakedefine HAVE_PCRE2_H 1
 #cmakedefine HAVE_REGEX_H 1
 #cmakedefine HAVE_REGCOMP 1
 

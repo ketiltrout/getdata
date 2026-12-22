@@ -20,8 +20,9 @@
  */
 #include "internal.h"
 
-#ifdef HAVE_PCRE_H
-#include <pcre.h>
+#ifdef HAVE_PCRE2_H
+#define PCRE2_CODE_UNIT_WIDTH 8
+#include <pcre2.h>
 #endif
 
 /* zero length lists */
@@ -859,18 +860,42 @@ static void gd_compile_regex(DIRFILE *D, const char *regex, int cflags,
 #endif
 
 #ifndef GD_NO_PCRE
-static void gd_compile_pcre(DIRFILE *D, const char *regex, int options,
-    pcre **code)
+static void gd_compile_pcre(DIRFILE *D, const char *regex, uint32_t options,
+    uint32_t bsr, pcre2_code **code, pcre2_match_data **match)
 {
-  const char *errptr;
-  int erroffset;
+  pcre2_compile_context *ctx;
+  int errcode;
+  PCRE2_SIZE erroffset;
 
-  dtrace("%p, \"%s\", 0x%X, %p", D, regex, options, code);
+  dtrace("%p, \"%s\", 0x%X, 0x%X, %p, %p", D, regex, (unsigned)options,
+      (unsigned)bsr, code, match);
 
-  *code = pcre_compile(regex, options, &errptr, &erroffset, NULL);
+  ctx = pcre2_compile_context_create(NULL);
+  if (ctx == NULL) {
+    _GD_SetError(D, GD_E_ALLOC, 0, NULL, 0, NULL);
+    dreturnvoid();
+    return;
+  }
+  pcre2_set_bsr(ctx, bsr);
 
-  if (*code == NULL) /* Error */
-    _GD_SetError(D, GD_E_ARGUMENT, GD_E_ARG_PCRE, NULL, erroffset, errptr);
+  *code = pcre2_compile((PCRE2_SPTR)regex, PCRE2_ZERO_TERMINATED, options,
+      &errcode, &erroffset, ctx);
+  pcre2_compile_context_free(ctx);
+
+  if (*code == NULL) { /* Error */
+    PCRE2_UCHAR errstr[256];
+    pcre2_get_error_message(errcode, errstr, sizeof(errstr));
+    _GD_SetError(D, GD_E_ARGUMENT, GD_E_ARG_PCRE, NULL, (int)erroffset,
+        (const char*)errstr);
+  } else {
+    /* We only care whether there was a match, not where it was */
+    *match = pcre2_match_data_create(1, NULL);
+    if (*match == NULL) {
+      pcre2_code_free(*code);
+      *code = NULL;
+      _GD_SetError(D, GD_E_ALLOC, 0, NULL, 0, NULL);
+    }
+  }
 
   dreturnvoid();
 }
@@ -885,15 +910,16 @@ unsigned int gd_match_entries(DIRFILE *D, const char *regex, int fragment,
     | ((flags & GD_REGEX_ICASE) ? REG_ICASE : 0) | REG_NOSUB;
 #endif
 #ifndef GD_NO_PCRE
-  pcre *pcre_code = NULL;
-  const int pcre_exec_options =
-    (flags & GD_REGEX_UNICODE) ? PCRE_BSR_UNICODE : PCRE_BSR_ANYCRLF;
-  const int pcre_compile_options = pcre_exec_options
-    | PCRE_DOLLAR_ENDONLY | PCRE_DOTALL
-    | ((flags & GD_REGEX_JAVASCRIPT) ? PCRE_JAVASCRIPT_COMPAT : 0)
-    | ((flags & GD_REGEX_EXTENDED) ? PCRE_EXTENDED : 0)
-    | ((flags & GD_REGEX_ICASE) ? PCRE_CASELESS : 0)
-    | ((flags & GD_REGEX_UNICODE) ? PCRE_UTF8 : 0)
+  pcre2_code *pcre_code = NULL;
+  pcre2_match_data *pcre_match = NULL;
+  const uint32_t pcre_bsr =
+    (flags & GD_REGEX_UNICODE) ? PCRE2_BSR_UNICODE : PCRE2_BSR_ANYCRLF;
+  const uint32_t pcre_options = PCRE2_DOLLAR_ENDONLY | PCRE2_DOTALL
+    | ((flags & GD_REGEX_JAVASCRIPT) ? PCRE2_ALT_BSUX | PCRE2_ALLOW_EMPTY_CLASS
+        | PCRE2_MATCH_UNSET_BACKREF : 0)
+    | ((flags & GD_REGEX_EXTENDED) ? PCRE2_EXTENDED : 0)
+    | ((flags & GD_REGEX_ICASE) ? PCRE2_CASELESS : 0)
+    | ((flags & GD_REGEX_UNICODE) ? PCRE2_UTF : 0)
     ;
 #endif
   unsigned int len = 10, n = 0, i;
@@ -937,7 +963,8 @@ unsigned int gd_match_entries(DIRFILE *D, const char *regex, int fragment,
     /* Compile */
     if (use_pcre) {
 #ifndef GD_NO_PCRE
-      gd_compile_pcre(D, regex, pcre_compile_options, &pcre_code);
+      gd_compile_pcre(D, regex, pcre_options, pcre_bsr, &pcre_code,
+          &pcre_match);
 #else
       _GD_SetError(D, GD_E_UNSUPPORTED, GD_E_SUPPORT_REGEX, NULL, 0, "PCRE");
 #endif
@@ -983,8 +1010,9 @@ unsigned int gd_match_entries(DIRFILE *D, const char *regex, int fragment,
       /* Run the regex, if provided */
       if (regex == NULL
 #ifndef GD_NO_PCRE
-          || (use_pcre && pcre_exec(pcre_code, NULL, D->entry[i]->field,
-              D->entry[i]->e->len, 0, pcre_exec_options, NULL, 0) == 0)
+          || (use_pcre && pcre2_match(pcre_code,
+              (PCRE2_SPTR)D->entry[i]->field, D->entry[i]->e->len, 0, 0,
+              pcre_match, NULL) >= 0)
 #endif
 #ifndef GD_NO_REGEX
           || (!use_pcre && regexec(&preg, D->entry[i]->field, 0, NULL, 0) == 0)
@@ -1004,8 +1032,10 @@ unsigned int gd_match_entries(DIRFILE *D, const char *regex, int fragment,
       regfree(&preg);
 #endif
 #ifndef GD_NO_PCRE
-    if (use_pcre)
-      pcre_free(pcre_code);
+    if (use_pcre) {
+      pcre2_match_data_free(pcre_match);
+      pcre2_code_free(pcre_code);
+    }
 #endif
   }
 

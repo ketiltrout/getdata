@@ -155,7 +155,7 @@ specifically:
 - the POSIX standard regex(7) library (providing regcomp(3) and regexec(3)),
   originally written by Henry Spencer.  On most platforms, this is bundled
   with the C Standard Library.
-- the Perl-Compatible Regular Expression (PCRE) library by Philip Hazel.
+- the Perl-Compatible Regular Expression (PCRE2) library by Philip Hazel.
 
 If these libraries are not found at build time, partial or all regular
 expression support will be missing from the library: the appropriate GetData
